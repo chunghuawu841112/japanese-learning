@@ -208,6 +208,11 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--mute)}
         <button id="gB" data-g="basic" aria-pressed="true">清音</button>
         <button id="gD" data-g="daku" aria-pressed="false">濁音・半濁音</button>
       </div>
+      <div class="seg" role="group" aria-label="語速">
+        <button id="v1" data-rt="0.45" aria-pressed="true">很慢</button>
+        <button id="v2" data-rt="0.65" aria-pressed="false">慢</button>
+        <button id="v3" data-rt="0.9" aria-pressed="false">正常</button>
+      </div>
       <div class="seg" role="group" aria-label="拼音">
         <button id="rOn" aria-pressed="true">顯示拼音</button>
       </div>
@@ -311,7 +316,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 
 // 儲存
-let store={seen:{},best:null,runs:0};
+let store={seen:{},best:null,runs:0,rate:0.45};
 try{const s=JSON.parse(localStorage.getItem('kana50')||'null');if(s)store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('kana50',JSON.stringify(store))}catch(e){}};
 
@@ -322,7 +327,7 @@ let st={script:'h',group:'basic',rom:true,sel:'あ',mode:'read',qs:'h',qr:'basic
 let jaVoice=null;
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/^ja/i.test(v.lang))||null;$('noVoice').hidden=!!jaVoice||!vs.length}catch(e){$('noVoice').hidden=false}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.8;speechSynthesis.speak(u)}catch(e){$('noVoice').hidden=false}};
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=store.rate||0.45;speechSynthesis.speak(u)}catch(e){$('noVoice').hidden=false}};
 
 // 課程地圖
 const UNITS=[['あ','平假名','清音、濁音、半濁音'],['ア','片假名與發音','長音、促音、拗音'],['文','文法邏輯','助詞、動詞變化（對應日檢 N5）'],['話','生活會話','點餐、問路、購物']];
@@ -378,6 +383,10 @@ $('grid').addEventListener('click',e=>{
 const seg=(ids,key,val,fn)=>ids.forEach(id=>{$(id).addEventListener('click',()=>{st[key]=$(id).dataset[val];ids.forEach(j=>$(j).setAttribute('aria-pressed',$(j)===$(id)));fn()})});
 seg(['sH','sK'],'script','s',drawGrid);
 seg(['gB','gD'],'group','g',()=>{st.sel=(st.group==='basic'?'あ':'が');drawGrid()});
+const RT=['v1','v2','v3'];
+const markRate=()=>RT.forEach(id=>$(id).setAttribute('aria-pressed',+$(id).dataset.rt===+store.rate));
+RT.forEach(id=>$(id).addEventListener('click',()=>{store.rate=+$(id).dataset.rt;save();markRate();speak(st.sel)}));
+markRate();
 $('rOn').addEventListener('click',()=>{st.rom=!st.rom;$('rOn').setAttribute('aria-pressed',st.rom);$('rOn').textContent=st.rom?'顯示拼音':'隱藏拼音';drawGrid()});
 
 // 測驗
