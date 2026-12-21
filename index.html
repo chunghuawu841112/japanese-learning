@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50音練習</title>
+<meta name="claude:search" content="給繁體中文使用者的日語50音學習原型。可在課程地圖上看到四個單元，在50音表點擊假名聽發音、切換平假名與片假名、顯示或隱藏羅馬拼音，並看每個字的中文諧音、字形聯想和漢字來源，再做十題認字測驗。外觀像日本電車路線圖，粉紅色底配黃色點綴，風格活潑。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#fff7fa,#1c0b16);--ink:light-dark(#3b0f28,#fdeef4);--mute:light-dark(#8a5a72,#d9a9bf);--pk:light-dark(#e23d82,#ff8fbd);--dk:#3b0f28;
+--ai:#c9306b;--ai2:#e0558b;--on:#fff;
+--shu:#ffc933;--soft:light-dark(#ffe6f0,#2c1224);--line:light-dark(#ffc7dc,#4f2240);--ok:light-dark(#137a4b,#4fd49a);--bad:light-dark(#c4321c,#ff8a74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.jp,.k{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ai);color:var(--on);padding:12px max(5vw,16px);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.logo{font:900 22px/1 "Zen Maru Gothic",sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--shu);color:var(--dk);display:inline-grid;place-items:center;font-style:normal;font-size:16px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--on);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--on);color:#d63a7c}
+h1{font:900 clamp(32px,5vw,52px)/1.05 "Zen Maru Gothic","Noto Sans TC",sans-serif;margin:0 0 10px}
+h2{font:700 clamp(22px,3vw,28px)/1.2 "Noto Sans TC",sans-serif;margin:0 0 14px}
+p{margin:0 0 12px;max-width:68ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+section[hidden]{display:none}
+
+/* 課程地圖 */
+.hero{background:#ffe1ec;color:var(--ink)}
+.hero p{color:#5e2a45}
+.rail{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.rail::before{content:"";position:absolute;left:6%;right:6%;top:34px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ai) 0 var(--done,12%),#f3a9c6 var(--done,12%))}
+.st{position:relative;text-align:center;background:none;border:0;padding:0;color:var(--ink)}
+.st .dot{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;background:#fff;color:#d63a7c;display:grid;place-items:center;font:900 32px/1 "Zen Maru Gothic",sans-serif;border:6px solid var(--ai);box-shadow:0 6px 0 rgba(150,30,80,.18)}
+.st.lock .dot{border-color:#f3a9c6;background:#fff;color:#b0577f}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;color:#6e3854}
+.st .tag{display:inline-block;margin-top:6px;font-size:13px;padding:2px 10px;border-radius:999px;background:#fff;color:#8a3a62}
+.st.now .tag{background:var(--ai);color:#fff}
+@media(max-width:640px){.rail{grid-template-columns:minmax(0,1fr);gap:18px}.rail::before{left:37px;right:auto;top:20px;bottom:20px;width:10px;height:auto;background:linear-gradient(180deg,var(--ai) 0 var(--done,12%),#f3a9c6 var(--done,12%))}.st{display:grid;grid-template-columns:84px 1fr;text-align:left;align-items:center;gap:12px}.st .dot{margin:0}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--soft);border-radius:18px;padding:22px}
+.big{font:900 clamp(40px,6vw,60px)/1 "Zen Maru Gothic",sans-serif;color:var(--pk)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--pk);border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--shu);color:var(--dk);font-weight:700;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ol.steps li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+ol.steps li b{width:34px;height:34px;border-radius:50%;background:var(--ai2);color:#fff;display:grid;place-items:center;font-size:15px}
+
+/* 50音表 */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;min-height:40px;padding:6px 16px;border-radius:999px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ai);color:#fff}
+.chartbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:24px;align-items:start}
+@media(max-width:820px){.chartbox{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:36px repeat(5,minmax(0,1fr));gap:6px}
+.grid .h{font-size:13px;color:var(--mute);display:grid;place-items:center;font-weight:700}
+.cell{aspect-ratio:1/1;border:2px solid var(--line);background:light-dark(#fff,#24101d);border-radius:16px;display:grid;place-items:center;align-content:center;padding:2px;position:relative;transition:transform .12s}
+.cell:hover{border-color:var(--pk)}
+.cell .k{font-size:clamp(24px,4.4vw,40px);font-weight:700;line-height:1}
+.cell .r{font-size:13px;color:var(--mute);margin-top:4px;min-height:1.2em}
+.cell.seen::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--pk)}
+.cell.on{border-color:var(--pk);background:var(--soft);transform:scale(1.04)}
+.cell.blank{border:2px dashed var(--line);background:none;cursor:default;opacity:.5}
+.cell.wide{aspect-ratio:auto;min-height:64px;grid-column:span 5}
+.hide-r .cell .r{visibility:hidden}
+.detail{background:var(--ai);color:#fff;border-radius:22px;padding:24px;position:sticky;top:84px}
+.detail .huge{font:900 clamp(90px,14vw,130px)/1 "Zen Maru Gothic",sans-serif;text-align:center;margin:6px 0}
+.detail .pair{display:flex;justify-content:center;gap:18px;font-size:20px;color:#ffe4ef}
+.detail .pair .k{font-size:26px;color:#fff}
+.detail .rom{text-align:center;font:700 28px/1.2 "Noto Sans TC",sans-serif;letter-spacing:.02em;margin:6px 0 2px}
+.detail .tip{font-size:14px;color:#ffe4ef;text-align:center;min-height:1.6em}
+.detail .ex{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;margin-top:14px;display:flex;align-items:center;gap:12px}
+.detail .ex .w{font-size:22px}
+.detail .ex button{margin-left:auto}
+.mn{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0 0;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:15px}
+.mn dt{font-weight:700;color:var(--shu)}.mn dd{margin:0}
+.fbm{font-size:15px;color:#ffe4ef;margin-top:6px}
+.play{border:0;background:var(--shu);color:var(--dk);border-radius:999px;min-height:44px;padding:8px 18px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.play svg{width:18px;height:18px}
+.center{text-align:center}
+.warn{background:light-dark(#fff4d6,#3a2a0c);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+
+/* 測驗 */
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:24px;align-items:start}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}}
+.qcard{background:var(--ai);color:#fff;border-radius:24px;padding:clamp(20px,4vw,36px);text-align:center}
+.qtop{display:flex;justify-content:space-between;font-size:14px;color:#ffe4ef;gap:10px;flex-wrap:wrap}
+.qbar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;margin:10px 0 18px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--shu);transition:width .3s}
+.prompt{font:900 clamp(100px,18vw,160px)/1.05 "Zen Maru Gothic",sans-serif;margin:8px 0 12px;min-height:1.05em}
+.prompt.sound{font-size:20px;font-weight:700;min-height:0;margin:30px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.opt{min-height:64px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:700}
+.opt.k{font-size:32px}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.opt.right{background:#1f9d63;border-color:#1f9d63}
+.opt.wrong{background:#9e1450;border-color:#9e1450}
+.opt:disabled{cursor:default}
+.fb{min-height:1.6em;margin-top:14px;font-weight:500}
+.side{display:grid;gap:16px}
+.side h3{margin:0 0 10px;font-size:17px}
+.side .seg{display:flex;flex-wrap:wrap}
+.miss{display:flex;flex-wrap:wrap;gap:8px}
+.miss span{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-size:15px}
+.miss .k{font-size:22px;margin-right:4px}
+.result .big{color:#fff}
+.assume{background:var(--soft)}
+.assume ul{margin:0;padding-left:1.2em;max-width:80ch}
+.assume li{margin-bottom:6px}
+footer{padding:20px max(5vw,16px);font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i>あ</i>50音練習</div>
+  <nav aria-label="主選單">
+    <a href="#map" data-v="map">課程地圖</a>
+    <a href="#chart" data-v="chart">50音表</a>
+    <a href="#quiz" data-v="quiz">認字測驗</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- 課程地圖 -->
+<section id="v-map">
+  <div class="band hero"><div class="wrap">
+    <h1>從50音到開口說日語</h1>
+    <p>四個單元依序解鎖。先把平假名、片假名認熟，再學發音規則、文法，最後用在生活會話。</p>
+    <div class="rail" id="rail"></div>
+  </div></div>
+  <div class="band"><div class="wrap cols">
+    <div class="card">
+      <h2>目前進度</h2>
+      <div class="big" id="pSeen">0</div>
+      <p class="mute">/ 71 個假名已點過聽過（清音46＋濁音、半濁音25）</p>
+      <div class="bar"><i id="pBar" style="width:0%"></i></div>
+      <p class="small mute" id="pBest">還沒做過認字測驗</p>
+      <a class="btn" href="#chart">繼續練習50音</a>
+    </div>
+    <div class="card">
+      <h2>單元一：平假名怎麼學</h2>
+      <ol class="steps">
+        <li><b>1</b><div>一次一行（あ行、か行…），點每個字聽發音，跟著念三次。</div></li>
+        <li><b>2</b><div>關掉羅馬拼音，試著自己念出整行。</div></li>
+        <li><b>3</b><div>做10題認字測驗，錯的字會列出來再複習。</div></li>
+        <li><b>4</b><div>清音熟了再加濁音（が、ざ…）和半濁音（ぱ…）。</div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>每天一小時怎麼排</h2>
+      <ol class="steps">
+        <li><b>15</b><div>分鐘：學新的一到兩行，點字聽、跟著念。</div></li>
+        <li><b>15</b><div>分鐘：關掉拼音，複習前幾天學過的行。</div></li>
+        <li><b>10</b><div>分鐘：做一回認字測驗，看字和聽音各一回更好。</div></li>
+        <li><b>20</b><div>分鐘：用例詞練念，或在紙上寫一遍今天的字。</div></li>
+      </ol>
+      <p class="small mute" style="margin-top:12px">照這個步調，平假名大約一週、片假名再一週可以認熟。</p>
+      <p class="small mute">發音使用你裝置內建的日語語音，不同手機或電腦聽起來會略有差異。</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- 50音表 -->
+<section id="v-chart" hidden>
+  <div class="band"><div class="wrap">
+    <h1>50音表</h1>
+    <p class="mute">點任一個假名聽發音，右邊會出現諧音和字形記法。看過的字右上角會出現小點。諧音只是入門輔助，實際發音以語音為準。</p>
+    <div id="noVoice" class="warn" hidden>這台裝置沒有找到日語語音，可能聽不到發音。可在系統設定加入「日文」語音後重新整理。</div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="文字">
+        <button id="sH" data-s="h" aria-pressed="true">平假名</button>
+        <button id="sK" data-s="k" aria-pressed="false">片假名</button>
+      </div>
+      <div class="seg" role="group" aria-label="範圍">
+        <button id="gB" data-g="basic" aria-pressed="true">清音</button>
+        <button id="gD" data-g="daku" aria-pressed="false">濁音・半濁音</button>
+      </div>
+      <div class="seg" role="group" aria-label="拼音">
+        <button id="rOn" aria-pressed="true">顯示拼音</button>
+      </div>
+    </div>
+    <div class="chartbox">
+      <div class="grid jp" id="grid"></div>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </div></div>
+</section>
+
+<!-- 測驗 -->
+<section id="v-quiz" hidden>
+  <div class="band"><div class="wrap">
+    <h1>認字測驗</h1>
+    <p class="mute">每回10題。可以看字選讀音，也可以聽音選字。</p>
+    <div class="quiz">
+      <div class="qcard" id="qcard"></div>
+      <div class="side">
+        <div class="card">
+          <h3>題型</h3>
+          <div class="seg" role="group" aria-label="題型">
+            <button id="mR" data-m="read" aria-pressed="true">看字選讀音</button>
+            <button id="mL" data-m="listen" aria-pressed="false">聽音選字</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>文字</h3>
+          <div class="seg" role="group" aria-label="測驗文字">
+            <button id="qH" data-q="h" aria-pressed="true">平假名</button>
+            <button id="qK" data-q="k" aria-pressed="false">片假名</button>
+            <button id="qM" data-q="mix" aria-pressed="false">混合</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>範圍</h3>
+          <div class="seg" role="group" aria-label="測驗範圍">
+            <button id="rB" data-r="basic" aria-pressed="true">清音46字</button>
+            <button id="rA" data-r="all" aria-pressed="false">含濁音71字</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>這回答錯的字</h3>
+          <div class="miss jp" id="miss"><span class="mute" style="border:0;padding:0">目前沒有</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+
+<div class="band assume"><div class="wrap">
+  <h2>這版原型的假設</h2>
+  <ul>
+    <li>學習者是你本人：零基礎、每天約一小時、全靠網頁自學，目標是旅遊時用得上，之後有機會考日檢 N5。介面全用繁體中文，拼音用平文式羅馬字（し=shi、つ=tsu）。</li>
+    <li>發音用瀏覽器內建日語語音（Web Speech），還沒有真人錄音。</li>
+    <li>第一版只做清音、濁音、半濁音；拗音（きゃ）、促音（っ）、長音放在單元二。</li>
+    <li>學習進度只存在這台裝置的瀏覽器，換裝置不會同步；單元二到四先顯示為未開放。</li>
+  </ul>
+</div></div>
+<footer><div class="wrap">原型 v1・例詞為示範用常見單字</div></footer>
+
+<script>
+{
+const ROWS=[
+ ['a','あいうえお','a i u e o'],['k','かきくけこ','ka ki ku ke ko'],['s','さしすせそ','sa shi su se so'],
+ ['t','たちつてと','ta chi tsu te to'],['n','なにぬねの','na ni nu ne no'],['h','はひふへほ','ha hi fu he ho'],
+ ['m','まみむめも','ma mi mu me mo'],['y','や_ゆ_よ','ya _ yu _ yo'],['r','らりるれろ','ra ri ru re ro'],
+ ['w','わ___を','wa _ _ _ o'],['n2','ん','n']];
+const DROWS=[['g','がぎぐげご','ga gi gu ge go'],['z','ざじずぜぞ','za ji zu ze zo'],['d','だぢづでど','da ji zu de do'],
+ ['b','ばびぶべぼ','ba bi bu be bo'],['p','ぱぴぷぺぽ','pa pi pu pe po']];
+const EX={あ:'あめ|雨',い:'いぬ|狗',う:'うみ|海',え:'えき|車站',お:'おかね|錢',か:'かさ|傘',き:'きって|郵票',く:'くつ|鞋子',け:'けむり|煙',こ:'こども|小孩',
+さ:'さかな|魚',し:'しお|鹽',す:'すし|壽司',せ:'せんせい|老師',そ:'そら|天空',た:'たまご|蛋',ち:'ちず|地圖',つ:'つき|月亮',て:'て|手',と:'とり|鳥',
+な:'なつ|夏天',に:'にく|肉',ぬ:'ぬの|布',ね:'ねこ|貓',の:'のみもの|飲料',は:'はな|花',ひ:'ひと|人',ふ:'ふね|船',へ:'へや|房間',ほ:'ほん|書',
+ま:'まど|窗戶',み:'みず|水',む:'むし|蟲',め:'め|眼睛',も:'もも|桃子',や:'やま|山',ゆ:'ゆき|雪',よ:'よる|晚上',ら:'らいねん|明年',り:'りんご|蘋果',
+る:'るす|不在家',れ:'れきし|歷史',ろ:'ろうか|走廊',わ:'わたし|我',を:'ほんをよむ|讀書',ん:'みかん|橘子',
+が:'がっこう|學校',ぎ:'ぎんこう|銀行',ぐ:'ぐあい|狀況',げ:'げんき|有精神',ご:'ごはん|飯',ざ:'ざっし|雜誌',じ:'じかん|時間',ず:'ずっと|一直',ぜ:'ぜんぶ|全部',ぞ:'ぞう|大象',
+だ:'だいがく|大學',ぢ:'はなぢ|鼻血',づ:'こづつみ|包裹',で:'でんわ|電話',ど:'どうぶつ|動物',ば:'ばら|玫瑰',び:'びょういん|醫院',ぶ:'ぶた|豬',べ:'べんとう|便當',ぼ:'ぼうし|帽子',
+ぱ:'いっぱい|很多',ぴ:'えんぴつ|鉛筆',ぷ:'てんぷら|天婦羅',ぺ:'ぺらぺら|說得很流利',ぽ:'さんぽ|散步'};
+const TIP={し:'不是 si，念起來像「西」',ち:'不是 ti，念起來像「七」',つ:'不是 tu，舌尖輕抵上齒「ㄘ」',ふ:'上下唇輕輕吹氣，介於 hu 和 fu 之間',を:'讀音同「お」，只當助詞用',ん:'單獨不成音節，鼻音收尾',
+ぢ:'讀音同「じ」，很少用',づ:'讀音同「ず」，很少用',ら:'ら行介於 l 和 r 之間，舌尖輕彈',う:'嘴唇不要嘟起來'};
+// 記憶法：[中文諧音, 字形聯想, 平假名來源漢字, 片假名來源漢字]
+const MN={
+あ:['阿 ㄚ','是「安」的草書，想成「阿安」','安','阿'],い:['伊 ㄧ','兩根並排的筷子','以','伊'],う:['烏 ㄨ','頭上一撇的人彎腰說「嗚」','宇','宇'],え:['欸 ㄝ','一個人在跳舞，「欸～」','衣','江'],お:['歐 ㄛ','抱著一顆球，說「喔！」','於','於'],
+か:['咖 ㄎㄚ','「力」旁邊加一點，就是「加」','加','加'],き:['key','長得像一把鑰匙（key）','幾','幾'],く:['哭 ㄎㄨ','像張大嘴在哭的嘴巴','久','久'],け:['ㄎㄝ','一個人站在籬笆旁','計','介'],こ:['摳 ㄎㄛ','兩條小蟲上下排隊','己','己'],
+さ:['撒 ㄙㄚ','人往左邊撒網','左','散'],し:['西','像一根吸管，「吸」','之','之'],す:['斯 ㄙ','打了一個結的繩子','寸','須'],せ:['ㄙㄝ','「世」的草書','世','世'],そ:['搜 ㄙㄛ','閃電劈下來的 Z 字形','曽','曽'],
+た:['他 ㄊㄚ','左邊像 t，右邊像 a，合起來就是 ta','太','多'],ち:['七','數字 5 的鏡像，念「七」','知','千'],つ:['此 ㄘ','一道海浪，或一個微笑','川','川'],て:['ㄊㄝ','像一隻手，而「て」正好就是「手」','天','天'],と:['偷 ㄊㄛ','腳趾頭（toe）上扎了一根刺','止','止'],
+な:['那 ㄋㄚ','「奈」的草書','奈','奈'],に:['你 ㄋㄧ','右邊是「二」，日文的 2 念 ni','仁','二'],ぬ:['奴 ㄋㄨ','一碗打結的麵條（noodle）','奴','奴'],ね:['內 ㄋㄝ','貓（ねこ）捲起來的尾巴','祢','祢'],の:['NO','像一個禁止符號，NO！','乃','乃'],
+は:['哈','一個人哈哈大笑，旁邊兩條笑紋','波','八'],ひ:['嘻 ㄏㄧ','一張微笑的嘴巴，嘻嘻','比','比'],ふ:['夫 ㄈㄨ','富士山（ふじ）加上兩朵雲','不','不'],へ:['嘿 ㄏㄝ','一座小山坡，平假名片假名長一樣','部','部'],ほ:['齁 ㄏㄛ','「は」多了一橫，像旗桿','保','保'],
+ま:['媽','媽媽頭上插了兩支髮簪','末','末'],み:['咪','像數字 21，咪咪 21 歲','美','三'],む:['母 ㄇㄨ','一頭牛在「哞～」','武','牟'],め:['妹 ㄇㄝ','一隻眼睛，而「め」正好就是「眼睛」','女','女'],も:['摸 ㄇㄛ','魚鉤上多掛了兩條魚（more）','毛','毛'],
+や:['呀','一頭犛牛（yak）的角','也','也'],ゆ:['you','一條魚游過去，「游」','由','由'],よ:['喲','一個人在比「喲」的手勢','与','与'],
+ら:['拉','一個人拉著東西走','良','良'],り:['哩','兩條並排的河流（river）','利','利'],る:['嚕','「ろ」尾巴多一個圈圈，嚕嚕轉','留','流'],れ:['勒','「わ」的尾巴往上翹','礼','礼'],ろ:['囉','數字 3，囉囉嗦嗦','呂','呂'],
+わ:['哇','一個人背著大包包，哇好重','和','和'],を:['歐','讀音同「お」，只當助詞用','遠','乎'],ん:['嗯','像英文小寫 n，嗯～','无','尓']};
+const DAKU_TIP={g:'か行加兩點（濁點），k 變 g',z:'さ行加兩點，s 變 z',d:'た行加兩點，t 變 d',b:'は行加兩點，h 變 b',p:'は行加一個圈（半濁點），h 變 p'};
+const kata=s=>[...s].map(c=>{const n=c.charCodeAt(0);return n>=0x3041&&n<=0x3096?String.fromCharCode(n+0x60):c}).join('');
+const mk=(rows,set)=>rows.flatMap(([id,ks,rs])=>{const r=rs.split(' ');return [...ks].map((h,i)=>({h,k:kata(h),r:r[i],row:id,set,blank:h==='_'}))});
+const BASIC=mk(ROWS,'basic'),DAKU=mk(DROWS,'daku');
+const ALL=[...BASIC,...DAKU].filter(x=>!x.blank);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+// 儲存
+let store={seen:{},best:null,runs:0};
+try{const s=JSON.parse(localStorage.getItem('kana50')||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('kana50',JSON.stringify(store))}catch(e){}};
+
+// 狀態
+let st={script:'h',group:'basic',rom:true,sel:'あ',mode:'read',qs:'h',qr:'basic',quiz:null};
+
+// 語音
+let jaVoice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/^ja/i.test(v.lang))||null;$('noVoice').hidden=!!jaVoice||!vs.length}catch(e){$('noVoice').hidden=false}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.8;speechSynthesis.speak(u)}catch(e){$('noVoice').hidden=false}};
+
+// 課程地圖
+const UNITS=[['あ','平假名','清音、濁音、半濁音'],['ア','片假名與發音','長音、促音、拗音'],['文','文法邏輯','助詞、動詞變化（對應日檢 N5）'],['話','生活會話','點餐、問路、購物']];
+function drawMap(){
+  const n=Object.keys(store.seen).length,pct=Math.round(n/71*100);
+  $('rail').style.setProperty('--done',Math.max(12,Math.min(30,12+pct*.18))+'%');
+  $('rail').innerHTML=UNITS.map((u,i)=>`<a class="st ${i?'lock':'now'}" ${i?'':'href="#chart"'} style="text-decoration:none"><div class="dot">${u[0]}</div><div><b>單元${'一二三四'[i]}・${u[1]}</b><span>${u[2]}</span><span class="tag">${i?'即將開放':'學習中 '+pct+'%'}</span></div></a>`).join('');
+  $('pSeen').textContent=n;$('pBar').style.width=pct+'%';
+  $('pBest').textContent=store.best==null?'還沒做過認字測驗':`認字測驗最佳成績 ${store.best}/10・共做了 ${store.runs} 回`;
+}
+
+// 50音表
+function drawGrid(){
+  const list=st.group==='basic'?BASIC:DAKU, g=$('grid');
+  g.classList.toggle('hide-r',!st.rom);
+  let html='<div></div>'+['a','i','u','e','o'].map(v=>`<div class="h">${v}</div>`).join('');
+  let i=0;
+  while(i<list.length){
+    const row=list[i].row, items=list.filter(x=>x.row===row);
+    html+=`<div class="h">${row==='n2'?'':row==='a'?'':row}</div>`;
+    html+=items.map(x=>x.blank?'<div class="cell blank" aria-hidden="true"></div>':
+      `<button class="cell${row==='n2'?' wide':''}${store.seen[x.h]?' seen':''}${st.sel===x.h?' on':''}" data-h="${x.h}" aria-label="${x.r}"><span class="k">${st.script==='h'?x.h:x.k}</span><span class="r">${x.r}</span></button>`).join('');
+    i+=items.length;
+  }
+  g.innerHTML=html;
+  drawDetail();
+}
+function mnHtml(x){
+  const base=x.set==='daku'?String.fromCharCode(x.h.charCodeAt(0)-(x.row==='p'?2:1)):x.h, m=MN[base];
+  if(!m)return '';
+  const kat=st.script==='k';
+  const rows=x.set==='daku'?[['規則',DAKU_TIP[x.row]],['原字',`${base}（${kat?kata(base):base}）的${kat?'記法':'記法'}：${m[1]}`]]
+   :[['諧音',`像中文「${m[0]}」`],['記法',kat?`取自漢字「${m[3]}」的一部分`:m[1]],['來源',kat?`平假名「${x.h}」來自「${m[2]}」`:`來自漢字「${m[2]}」的草書`]];
+  return `<dl class="mn">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+}
+function drawDetail(){
+  const x=ALL.find(a=>a.h===st.sel)||ALL[0];
+  const [w,m]=(EX[x.h]||'|').split('|');
+  const main=st.script==='h'?x.h:x.k, other=st.script==='h'?x.k:x.h;
+  $('detail').innerHTML=`<div class="pair"><span>${st.script==='h'?'片假名':'平假名'}</span><span class="k jp">${other}</span></div>
+  <div class="huge jp">${main}</div><div class="rom">${x.r}</div><div class="tip">${TIP[x.h]||''}</div>
+  ${mnHtml(x)}
+  <div class="center" style="margin-top:12px"><button class="play" id="pMain">${ICON}再聽一次</button></div>
+  ${w?`<div class="ex"><div><div class="w jp">${w}</div><div class="small" style="color:#ffe4ef">${m}</div></div><button class="play" id="pEx" aria-label="聽例詞">${ICON}</button></div>`:''}`;
+  $('pMain').onclick=()=>speak(x.h);
+  if(w)$('pEx').onclick=()=>speak(w);
+}
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.cell[data-h]');if(!b)return;
+  st.sel=b.dataset.h;store.seen[st.sel]=1;save();speak(st.sel);drawGrid();
+});
+const seg=(ids,key,val,fn)=>ids.forEach(id=>{$(id).addEventListener('click',()=>{st[key]=$(id).dataset[val];ids.forEach(j=>$(j).setAttribute('aria-pressed',$(j)===$(id)));fn()})});
+seg(['sH','sK'],'script','s',drawGrid);
+seg(['gB','gD'],'group','g',()=>{st.sel=(st.group==='basic'?'あ':'が');drawGrid()});
+$('rOn').addEventListener('click',()=>{st.rom=!st.rom;$('rOn').setAttribute('aria-pressed',st.rom);$('rOn').textContent=st.rom?'顯示拼音':'隱藏拼音';drawGrid()});
+
+// 測驗
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=(x,s)=>s==='k'?x.k:x.h;
+function newQuiz(){
+  const pool=st.qr==='basic'?ALL.filter(x=>x.set==='basic'):ALL;
+  const qs=shuffle(pool).slice(0,10).map(x=>{
+    const s=st.qs==='mix'?(Math.random()<.5?'h':'k'):st.qs;
+    const others=shuffle(pool.filter(o=>o.r!==x.r)).slice(0,3);
+    return {h:x.h,s,opts:shuffle([x,...others]).map(o=>o.h)};
+  });
+  st.quiz={qs,i:0,score:0,miss:[],ans:null,mode:st.mode};
+  drawQuiz();
+}
+const byH=h=>ALL.find(a=>a.h===h);
+function drawQuiz(){
+  const q=st.quiz, c=$('qcard');
+  $('miss').innerHTML=q.miss.length?q.miss.map(h=>{const x=byH(h);return `<span><span class="k">${x.h} ${x.k}</span>${x.r}</span>`}).join(''):'<span class="mute" style="border:0;padding:0">目前沒有</span>';
+  if(q.i>=q.qs.length){
+    c.innerHTML=`<div class="result"><p style="color:#ffe4ef;margin:10px auto">這回成績</p><div class="big">${q.score}<span style="font-size:.5em"> / 10</span></div>
+    <p style="margin:14px auto;color:#ffe4ef">${q.score===10?'全對！可以試試片假名或含濁音的範圍。':q.miss.length?'右邊列出答錯的字，去50音表多聽幾次再挑戰。':''}</p>
+    <button class="btn" id="again">再來一回</button></div>`;
+    $('again').onclick=newQuiz;return;
+  }
+  const t=q.qs[q.i], x=byH(t.h), listen=q.mode==='listen';
+  c.innerHTML=`<div class="qtop"><span>第 ${q.i+1} / 10 題</span><span>答對 ${q.score}</span></div>
+  <div class="qbar"><i style="width:${q.i*10}%"></i></div>
+  ${listen?`<div class="prompt sound"><button class="play" id="qPlay" style="font-size:20px;min-height:64px;padding:12px 28px">${ICON}播放讀音</button></div>`:`<div class="prompt jp">${show(x,t.s)}</div><p style="margin:0 auto;color:#ffe4ef">這個字怎麼念？</p>`}
+  <div class="opts">${t.opts.map(h=>{const o=byH(h);return `<button class="opt${listen?' k jp':''}" data-h="${h}">${listen?show(o,t.s):o.r}</button>`}).join('')}</div>
+  <div class="fb" id="fb" aria-live="polite"></div>`;
+  if(listen)$('qPlay').onclick=()=>speak(x.h);
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+  if(q.ans)mark();
+}
+function answer(b){
+  const q=st.quiz,t=q.qs[q.i];if(q.ans)return;
+  q.ans=b.dataset.h;
+  const ok=byH(q.ans).r===byH(t.h).r;
+  if(ok)q.score++;else q.miss.push(t.h);
+  speak(t.h);mark();
+  setTimeout(()=>{q.i++;q.ans=null;if(q.i>=q.qs.length){store.runs++;store.best=Math.max(store.best??0,q.score);save();drawMap()}drawQuiz()},ok?900:1800);
+}
+function mark(){
+  const q=st.quiz,t=q.qs[q.i],x=byH(t.h),ok=byH(q.ans).r===x.r;
+  $('qcard').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(byH(b.dataset.h).r===x.r)b.classList.add('right');else if(b.dataset.h===q.ans)b.classList.add('wrong')});
+  $('fb').textContent=ok?'答對了！':`答案是 ${x.h}・${x.k}（${x.r}）`;
+  const mb=x.set==='daku'?String.fromCharCode(x.h.charCodeAt(0)-(x.row==='p'?2:1)):x.h;
+  if(!ok&&MN[mb]){const d=document.createElement('div');d.className='fbm';d.textContent=x.set==='daku'?`記法：${DAKU_TIP[x.row]}`:`記法：諧音像「${MN[mb][0]}」，${t.s==='k'?'取自漢字「'+MN[mb][3]+'」':MN[mb][1]}`;$('fb').appendChild(d)}
+}
+const qseg=(ids,key,val)=>seg(ids,key,val,newQuiz);
+qseg(['mR','mL'],'mode','m');qseg(['qH','qK','qM'],'qs','q');qseg(['rB','rA'],'qr','r');
+
+// 路由
+const VIEWS=['map','chart','quiz'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'map';
+  VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  if(v==='map')drawMap();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+const start=d=>{
+  if(d&&d.st){st=Object.assign(st,d.st);if(st.quiz)st.quiz.ans=null}
+  [['sH','sK','script','s'],['gB','gD','group','g'],['mR','mL','mode','m'],['qH','qK','qM','qs','q'],['rB','rA','qr','r']].forEach(a=>{const ids=a.slice(0,-2),k=a[a.length-2],dv=a[a.length-1];ids.forEach(id=>$(id).setAttribute('aria-pressed',$(id).dataset[dv]===st[k]))});
+  $('rOn').setAttribute('aria-pressed',st.rom);$('rOn').textContent=st.rom?'顯示拼音':'隱藏拼音';
+  drawGrid();
+  if(st.quiz)drawQuiz();else newQuiz();
+  route();
+};
+window.claude?.hot?.snapshot?.(()=>({st}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
